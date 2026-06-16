@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кибер-тренажер промт-инженеринга</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bounded@5.0.0/latin-300.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bounded@5.0.0/latin-700.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        :root {
+            --accent-color: #F45224;
+            --accent-glow: rgba(244, 82, 36, 0.3);
+            --neon-cyan: #00ffff;
+            --dark-bg: #0a0a0f;
+            --panel-bg: rgba(10, 10, 20, 0.85);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Orbitron', 'Bounded', sans-serif;
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(rgba(244, 82, 36, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(244, 82, 36, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .cyber-bg::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: 
+                linear-gradient(0deg, transparent 0%, rgba(244, 82, 36, 0.02) 100%),
+                url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"%3E%3Crect fill="%230a0a0f" width="1200" height="400"/%3E%3Crect y="350" width="1200" height="50" fill="%23F45224" opacity="0.1"/%3E%3Crect x="50" y="280" width="80" height="120" fill="%23F45224" opacity="0.08"/%3E%3Crect x="180" y="300" width="60" height="100" fill="%23F45224" opacity="0.06"/%3E%3Crect x="300" y="250" width="100" height="150" fill="%23F45224" opacity="0.07"/%3E%3Crect x="450" y="280" width="70" height="120" fill="%23F45224" opacity="0.08"/%3E%3Crect x="580" y="310" width="90" height="90" fill="%23F45224" opacity="0.06"/%3E%3Crect x="720" y="260" width="110" height="140" fill="%23F45224" opacity="0.07"/%3E%3Crect x="880" y="290" width="80" height="110" fill="%23F45224" opacity="0.08"/%3E%3Crect x="1010" y="270" width="70" height="130" fill="%23F45224" opacity="0.06"/%3E%3Crect x="1140" y="300" width="60" height="100" fill="%23F45224" opacity="0.07"/%3E%3C/svg%3E') no-repeat bottom;
+            background-size: 100% 100%;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); opacity: 1; }
+            2% { transform: translate(-2px, 1px); opacity: 0.8; }
+            4% { transform: translate(2px, -1px); opacity: 0.6; }
+            6% { transform: translate(-1px, 2px); opacity: 0.8; }
+            8% { transform: translate(0); opacity: 1; }
+            90% { transform: translate(0); opacity: 1; }
+            92% { transform: translate(-3px, 0); opacity: 0.7; }
+            94% { transform: translate(3px, 0); opacity: 0.5; }
+            96% { transform: translate(0, 0); opacity: 1; }
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        .glitch-text {
+            animation: glitch 4s infinite;
+        }
+        
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(244, 82, 36, 0.1);
+            z-index: 1000;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+            box-shadow: 0 0 20px rgba(244, 82, 36, 0.3);
+        }
+        
+        .cyber-card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(244, 82, 36, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 30px rgba(244, 82, 36, 0.1),
+                inset 0 0 30px rgba(244, 82, 36, 0.05);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            border: 1px solid rgba(244, 82, 36, 0.2);
+            pointer-events: none;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+        
+        .btn-cyber {
+            background: transparent;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-glow);
+            box-shadow: 0 0 20px rgba(244, 82, 36, 0.2);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            font-family: 'Orbitron', 'Bounded', sans-serif;
+            font-weight: 700;
+        }
+        
+        .btn-cyber:hover {
+            background: var(--accent-color);
+            color: var(--dark-bg);
+            box-shadow: 0 0 40px rgba(244, 82, 36, 0.4);
+            transform: translateY(-2px) scale(1.02);
+        }
+        
+        .btn-option-cyber {
+            background: rgba(244, 82, 36, 0.05);
+            border: 1px solid rgba(244, 82, 36, 0.2);
+            color: #ffffff;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Orbitron', 'Bounded', sans-serif;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.625;
+        }
+        
+        .btn-option-cyber:hover:not(:disabled) {
+            background: rgba(244, 82, 36, 0.1);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 30px rgba(244, 82, 36, 0.2);
+            transform: translateX(8px);
+        }
+        
+        .btn-option-cyber:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-option-cyber.correct {
+            background: rgba(244, 82, 36, 0.15);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 40px rgba(244, 82, 36, 0.3);
+        }
+        
+        .btn-option-cyber.incorrect {
+            background: rgba(255, 0, 0, 0.15);
+            border-color: #ff0000;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.3);
+        }
+        
+        .city-lights {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: 
+                linear-gradient(0deg, transparent 0%, rgba(244, 82, 36, 0.03) 100%),
+                repeating-linear-gradient(90deg, 
+                    rgba(244, 82, 36, 0.1) 0px,
+                    transparent 5px,
+                    rgba(244, 82, 36, 0.05) 10px,
+                    transparent 15px,
+                    rgba(244, 82, 36, 0.08) 20px,
+                    transparent 25px
+                );
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .progress-cyber {
+            background: rgba(244, 82, 36, 0.1);
+            height: 4px;
+            position: relative;
+        }
+        
+        .progress-cyber-bar {
+            background: linear-gradient(90deg, #F45224, #ff6a3d, #F45224);
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+            height: 100%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 20px rgba(244, 82, 36, 0.5);
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .feedback-cyber {
+            border-left: 4px solid var(--accent-color);
+            background: rgba(244, 82, 36, 0.05);
+            border: 1px solid rgba(244, 82, 36, 0.2);
+        }
+        
+        .rule-cyber {
+            background: rgba(244, 82, 36, 0.03);
+            border: 1px solid rgba(244, 82, 36, 0.15);
+            backdrop-filter: blur(5px);
+        }
+        
+        .rule-cyber .number {
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(244, 82, 36, 0.3);
+        }
+        
+        .cyber-title {
+            font-family: 'Orbitron', 'Bounded', sans-serif;
+            font-weight: 900;
+            text-shadow: 
+                0 0 10px rgba(244, 82, 36, 0.3),
+                0 0 20px rgba(244, 82, 36, 0.2);
+        }
+        
+        .neon-text {
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(244, 82, 36, 0.4);
+        }
+        
+        .city-silhouette {
+            background: 
+                url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 100"%3E%3Crect y="70" width="40" height="30" fill="%23F45224" opacity="0.1"/%3E%3Crect x="60" y="50" width="30" height="50" fill="%23F45224" opacity="0.08"/%3E%3Crect x="110" y="60" width="50" height="40" fill="%23F45224" opacity="0.07"/%3E%3Crect x="180" y="40" width="35" height="60" fill="%23F45224" opacity="0.09"/%3E%3Crect x="230" y="55" width="45" height="45" fill="%23F45224" opacity="0.06"/%3E%3Crect x="290" y="65" width="60" height="35" fill="%23F45224" opacity="0.08"/%3E%3Crect x="370" y="45" width="40" height="55" fill="%23F45224" opacity="0.07"/%3E%3Crect x="430" y="60" width="55" height="40" fill="%23F45224" opacity="0.09"/%3E%3Crect x="510" y="50" width="35" height="50" fill="%23F45224" opacity="0.06"/%3E%3Crect x="560" y="70" width="50" height="30" fill="%23F45224" opacity="0.08"/%3E%3Crect x="630" y="40" width="45" height="60" fill="%23F45224" opacity="0.07"/%3E%3Crect x="690" y="55" width="40" height="45" fill="%23F45224" opacity="0.09"/%3E%3Crect x="750" y="60" width="50" height="40" fill="%23F45224" opacity="0.06"/%3E%3C/svg%3E') repeat-x bottom;
+            background-size: 800px 100px;
+            height: 100px;
+            opacity: 0.3;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+        }
+        
+        .ticker {
+            border-top: 1px solid rgba(244, 82, 36, 0.2);
+            border-bottom: 1px solid rgba(244, 82, 36, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+        
+        .ticker-content {
+            display: inline-block;
+            animation: tickerScroll 20s linear infinite;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(244, 82, 36, 0.3);
+        }
+        
+        @keyframes tickerScroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .cyber-title {
+                font-size: 2rem !important;
+            }
+            .btn-cyber {
+                font-size: 0.8rem !important;
+                padding: 0.75rem 1.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Кибер-фон -->
+    <div class="cyber-bg"></div>
+    <div class="scanline"></div>
+    
+    <!-- Тикер -->
+    <div class="ticker fixed top-0 left-0 right-0 z-50 py-2">
+        <div class="ticker-content">
+            ███ ██████ ██ ████████ ████████ ██████ ██ ██████ ██ ███ ████ ██ ████████ ██████ ████ ██ ████ ████ ██ ████ ████ ██ ██████ ██ ████████ ██████ ████████ ████ ██████ ██ ████ ██ ████████ ██████ ████ ████
+        </div>
+    </div>
+
+    <!-- INTRO SCREEN -->
+    <div id="screen-intro" class="relative z-10 w-full max-w-5xl mx-auto p-4 mt-16">
+        <div class="cyber-card rounded-3xl overflow-hidden p-8 md:p-12 text-center">
+            <div class="city-lights"></div>
+            
+            <div class="relative z-10">
+                <div class="inline-block mb-6 px-6 py-2 border border-[#F45224] bg-[#F45224]/10 text-[#F45224] text-sm font-bold tracking-widest uppercase glitch-text">
+                    █ █ █ КИБЕР-ПРАКТИКА █ █ █
+                </div>
+                
+                <h1 class="cyber-title text-4xl md:text-6xl mb-6 leading-tight">
+                    ТРЕНАЖЕР ПО <br>
+                    <span class="neon-text">ПРОМТ-ИНЖЕНЕРИНГУ</span>
+                </h1>
+                
+                <p class="font-body text-base md:text-lg text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+                    █ ПРОВЕРЬ СВОИ НАВЫКИ В СОЗДАНИИ ЭФФЕКТИВНЫХ ПРОМТОВ ДЛЯ НЕЙРОСЕТЕЙ █<br>
+                    У ТЕБЯ ЕСТЬ <span class="neon-text font-bold">2 ПОПЫТКИ</span> НА КАЖДЫЙ ЗАПРОС
+                </p>
+
+                <div class="bg-black/50 backdrop-blur rounded-2xl p-6 mb-8 max-w-3xl mx-auto border border-[#F45224]/20">
+                    <h3 class="font-bold text-xl mb-4 neon-text">ГЛАВНЫЕ ПРАВИЛА:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                        <div class="rule-cyber p-4 rounded-xl">
+                            <div class="number font-bold text-[#F45224] mb-1">01. РОЛЬ</div>
+                            <div class="font-body text-sm text-gray-400">Укажи, кем должна быть нейросеть</div>
+                        </div>
+                        <div class="rule-cyber p-4 rounded-xl">
+                            <div class="number font-bold text-[#F45224] mb-1">02. ЗАДАЧА</div>
+                            <div class="font-body text-sm text-gray-400">Четко сформулируй, что нужно сделать</div>
+                        </div>
+                        <div class="rule-cyber p-4 rounded-xl">
+                            <div class="number font-bold text-[#F45224] mb-1">03. КОНТЕКСТ</div>
+                            <div class="font-body text-sm text-gray-400">Дай необходимые детали</div>
+                        </div>
+                        <div class="rule-cyber p-4 rounded-xl">
+                            <div class="number font-bold text-[#F45224] mb-1">04. ФОРМАТ</div>
+                            <div class="font-body text-sm text-gray-400">Укажи стиль, структуру, ограничения</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-4 justify-center items-center mb-8 text-gray-300">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full border border-[#F45224] flex items-center justify-center neon-text font-bold">6</div>
+                        <span>ВОПРОСОВ</span>
+                    </div>
+                    <div class="hidden md:block w-1 h-1 rounded-full bg-[#F45224]/30"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full border border-[#F45224] flex items-center justify-center neon-text font-bold">2</div>
+                        <span>ПОПЫТКИ</span>
+                    </div>
+                    <div class="hidden md:block w-1 h-1 rounded-full bg-[#F45224]/30"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full border border-[#F45224] flex items-center justify-center neon-text font-bold">60</div>
+                        <span>БАЛЛОВ MAX</span>
+                    </div>
+                </div>
+                
+                <button onclick="startQuiz()" class="btn-cyber font-bold text-lg px-12 py-5 rounded-full tracking-widest">
+                    █ ЗАПУСТИТЬ █
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz" class="relative z-10 w-full max-w-5xl mx-auto p-4 mt-16 hidden">
+        <div class="cyber-card rounded-3xl overflow-hidden">
+            <div class="city-silhouette"></div>
+            
+            <!-- Header -->
+            <div class="p-6 md:p-8 border-b border-[#F45224]/20 flex justify-between items-center relative z-10">
+                <div class="text-gray-400 font-body">
+                    ВОПРОС <span id="q-current" class="neon-text font-bold">1</span> ИЗ <span id="q-total" class="text-white font-bold">6</span>
+                </div>
+                <div class="text-gray-400 font-body">
+                    БАЛЛЫ: <span id="score-display" class="neon-text font-bold">0</span>
+                </div>
+            </div>
+            
+            <!-- Progress -->
+            <div class="progress-cyber w-full">
+                <div id="progress-bar" class="progress-cyber-bar" style="width: 0%"></div>
+            </div>
+            
+            <!-- Content -->
+            <div class="p-6 md:p-10 relative z-10">
+                <div id="quiz-content" class="fade-in">
+                    <div class="mb-8">
+                        <div class="neon-text font-bold text-sm uppercase tracking-widest mb-3">▸ СИТУАЦИЯ</div>
+                        <h2 id="q-scenario" class="cyber-title text-2xl md:text-3xl leading-snug"></h2>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="text-gray-400 font-body text-sm uppercase tracking-widest mb-4">▸ ВЫБЕРИ ПРОМТ:</div>
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options injected here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Feedback Area -->
+                    <div id="feedback-area" class="hidden mt-6 feedback-cyber p-5 rounded-r-lg fade-in">
+                        <div class="flex items-start gap-4">
+                            <div id="feedback-icon" class="text-2xl"></div>
+                            <div>
+                                <div id="feedback-title" class="font-bold text-lg mb-1"></div>
+                                <p id="feedback-text" class="font-body text-gray-300 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Next Button -->
+                    <div id="next-btn-container" class="hidden mt-8 flex justify-end">
+                        <button onclick="nextQuestion()" class="btn-cyber font-bold px-8 py-3 rounded-full tracking-widest text-sm">
+                            ▸ ДАЛЕЕ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="screen-results" class="relative z-10 w-full max-w-5xl mx-auto p-4 mt-16 hidden">
+        <div class="cyber-card rounded-3xl overflow-hidden p-8 md:p-16 text-center">
+            <div class="city-lights"></div>
+            
+            <div class="relative z-10">
+                <div class="inline-block mb-6 px-6 py-2 border border-[#F45224] bg-[#F45224]/10 text-[#F45224] text-sm font-bold tracking-widest uppercase glitch-text">
+                    █ █ █ РЕЗУЛЬТАТЫ █ █ █
+                </div>
+                
+                <h2 class="cyber-title text-4xl md:text-5xl mb-4">ТЫ НАБРАЛ</h2>
+                <div class="text-7xl md:text-8xl font-bold text-[#F45224] mb-4" style="text-shadow: 0 0 40px rgba(244, 82, 36, 0.3);">
+                    <span id="final-score">0</span>
+                    <span class="text-3xl md:text-4xl text-gray-500">/60</span>
+                </div>
+                
+                <div id="result-message" class="font-body text-xl text-gray-300 mb-10 max-w-xl mx-auto leading-relaxed"></div>
+                
+                <div id="result-details" class="text-left max-w-2xl mx-auto mb-10 space-y-3">
+                    <!-- Details injected here -->
+                </div>
+
+                <button onclick="restartQuiz()" class="btn-cyber font-bold text-lg px-12 py-5 rounded-full tracking-widest">
+                    █ ПРОЙТИ ЗАНОВО █
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                scenario: "Тебе нужно написать деловое письмо в ответ на запрос заказчика о переносе сроков проекта.",
+                options: [
+                    { text: "Действуй как аккаунт-менеджер. Напиши вежливый ответ заказчику о переносе сроков на две недели из-за технических причин, предложи компенсацию в виде скидки 5%. Тон: профессиональный, эмпатичный. Структура: приветствие, причина, решение.", correct: true, feedback: "Отлично! Промт содержит четкую роль, задачу, контекст, тон и требуемую структуру ответа." },
+                    { text: "Напиши вежливое письмо заказчику от лица аккаунт-менеджера о том, что мы вынуждены перенести сроки проекта на две недели по техническим причинам, и предложи ему в качестве компенсации скидку пять процентов, сохраняя эмпатичный тон.", correct: false, feedback: "Хорошая попытка, но здесь не задана четкая структура ответа, что может привести к хаотичному изложению мыслей нейросетью." },
+                    { text: "Составь деловой ответ для заказчика, где ты объясняешь перенос дедлайна на четырнадцать дней из-за технических сложностей, предлагаешь скидку пять процентов в качестве извинения и придерживаешься профессионального тона.", correct: false, feedback: "В этом варианте упущены важные детали формата и структуры, а также нет явного указания на роль, что снижает точность генерации." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно сгенерировать изображение для презентации современного офиса.",
+                options: [
+                    { text: "Нарисуй красивую картинку современного офиса в минимализме, сделай большие панорамные окна с видом на лес, добавь мебель из светлого дерева, пусть свет будет мягким и утренним, чтобы выглядело как архитектурное фото в высоком качестве 8k.", correct: false, feedback: "Субъективные слова вроде 'красивую' и 'чтобы выглядело' снижают точность. Нейросети лучше понимают конкретные стилистические термины." },
+                    { text: "Фотореалистичное изображение, современный минималистичный офис, панорамные окна с видом на хвойный лес, мебель из светлого дуба, мягкий утренний свет, стиль архитектурной фотографии, 8k разрешение, кинематографичная композиция.", correct: true, feedback: "Идеально! Промт состоит из конкретных дескрипторов: стиль, объекты, материалы, освещение и технические параметры без субъективных оценок." },
+                    { text: "Сгенерируй изображение офиса в современном стиле минимализм, где есть огромные окна с видом на природу, стоит мебель из светлого дуба, падает мягкий утренний свет, стиль должен быть как у архитектурной фотографии с разрешением восемь к.", correct: false, feedback: "Формулировка 'стиль должен быть как у' слишком разговорная. Лучше использовать прямые указания на стиль и композицию." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно, чтобы нейросеть сократила длинную статью для слайда презентации.",
+                options: [
+                    { text: "Внимательно прочитай этот длинный текст статьи и постарайся выделить из него три самых главных ключевых тезиса, при этом каждый тезис должен быть написан всего в одном предложении без лишней воды для слайда презентации.", correct: false, feedback: "Слова 'постарайся' и 'самых главных' размыты. Нейросети нужны жесткие ограничения и четкие инструкции, а не просьбы." },
+                    { text: "Сделай краткую выжимку из этой статьи, выделив три основных ключевых тезиса, причем каждый из этих тезисов должен быть сформулирован строго в одном предложении, без лишних деталей, чтобы поместиться на слайде презентации.", correct: false, feedback: "Отсутствует указание на роль и конкретный формат анализа. 'Краткая выжимка' может быть интерпретирована моделью слишком свободно." },
+                    { text: "Проанализируй предоставленный текст статьи и выдели из него ровно 3 ключевых тезиса. Каждый тезис должен быть сформулирован в одном предложении, без воды, подходящем для размещения на одном слайде презентации.", correct: true, feedback: "Точно в цель! Задано действие ('проанализируй'), точное количество ('ровно 3'), жесткое ограничение формата ('в одном предложении') и контекст использования." }
+                ]
+            },
+            {
+                scenario: "Ты хочешь узнать, как испечь вишневый пирог, и просишь об этом нейросеть.",
+                options: [
+                    { text: "Напиши подробный пошаговый рецепт приготовления вкусного вишневого пирога с хрустящей корочкой специально для новичков, обязательно укажи точные пропорции всех ингредиентов в граммах, время и температуру выпекания в духовке.", correct: false, feedback: "Субъективное слово 'вкусного' не несет полезной информации для модели. Также не указано, какие именно частые ошибки нужно предупредить." },
+                    { text: "Действуй как профессиональный кондитер. Напиши пошаговый рецепт вишневого пирога с хрустящей корочкой для новичка. Укажи точные пропорции ингредиентов в граммах, время и температуру выпекания, а также частые ошибки.", correct: true, feedback: "Превосходно! Задана экспертная роль, целевая аудитория, конкретные метрики (граммы, температура) и полезное дополнение про частые ошибки." },
+                    { text: "Составь инструкцию по выпечке вишневого пирога с хрустящей корочкой для начинающих кулинаров, где будут подробно расписаны точные пропорции ингредиентов в граммах, а также время и температура выпекания, и частые ошибки.", correct: false, feedback: "Хороший промт, но отсутствие явного указания роли ('профессиональный кондитер') может сделать тон ответа слишком сухим или энциклопедичным." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно сгенерировать видео на основе статической фотографии природы.",
+                options: [
+                    { text: "Сделай анимацию из этой фотографии: пусть облака на небе плавно двигаются, ветви деревьев слегка покачиваются от ветра, а освещение мягко меняется, как будто солнце проходит за облаками, длительность видео пять секунд в кино стиле.", correct: false, feedback: "Разговорные конструкции ('пусть', 'как будто') менее эффективны, чем прямые инструкции к модели генерации видео." },
+                    { text: "Анимируй предоставленное фото: добавь плавное движение облаков на небе, легкое покачивание ветвей деревьев на ветру и мягкое изменение освещения, имитирующее проход солнца за облаками. Длительность 5 секунд, стиль кинематографичный.", correct: true, feedback: "Отлично! Промт содержит прямой глагол-действие, список конкретных анимационных изменений, тайминг и стилистический тег." },
+                    { text: "Преврати это фото в видео: добавь плавное движение облаков по небу, легкое покачивание веток деревьев от ветра и мягкое изменение света, имитирующее движение солнца за тучами, длина ролика пять секунд, кинематографичный стиль.", correct: false, feedback: "Синонимичные замены ('преврати', 'длина ролика') не меняют сути, но формулировки в правильном ответе более стандартизированы для видеомоделей." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно проверить свой текст на ошибки перед публикацией.",
+                options: [
+                    { text: "Выступи в роли профессионального редактора. Проверь предоставленный текст на орфографические, пунктуационные и стилистические ошибки. Выдай результат в виде таблицы: исходный фрагмент, исправленный вариант и краткое объяснение правила.", correct: true, feedback: "Идеально! Задана роль, исчерпывающий список типов проверок и строгий формат вывода (таблица с конкретными колонками)." },
+                    { text: "Проверь этот текст на наличие орфографических, пунктуационных и стилистических ошибок, как это сделал бы профессиональный редактор, и оформи результат в виде удобной таблицы, где будет исходный фрагмент, исправленный вариант и правило.", correct: false, feedback: "Фраза 'как это сделал бы' слабее прямого назначения роли ('Выступи в роли'). Также слово 'удобной' субъективно и не добавляет инструкций." },
+                    { text: "Действуй как опытный редактор и проверь данный текст на орфографические, пунктуационные и стилистические ошибки, а затем представь результат в формате таблицы с колонками: исходный фрагмент, исправленный вариант и объяснение правила.", correct: false, feedback: "Почти верно, но формулировка 'представь результат в формате таблицы с колонками' чуть более многословна и менее директивна, чем 'Выдай результат в виде таблицы'." }
+                ]
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let attempts = 0;
+        let answered = false;
+        let results = [];
+
+        function startQuiz() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('q-total').textContent = questions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            attempts = 0;
+            const q = questions[currentQ];
+            
+            document.getElementById('q-current').textContent = currentQ + 1;
+            document.getElementById('q-scenario').textContent = q.scenario;
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn-container').classList.add('hidden');
+            
+            const progress = ((currentQ) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            const shuffledOptions = q.options.map((opt, idx) => ({...opt, originalIdx: idx})).sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option-cyber';
+                btn.innerHTML = `<span class="text-[#F45224] font-bold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt.text}`;
+                btn.onclick = () => handleAnswer(opt.correct, opt.feedback, btn);
+                container.appendChild(btn);
+            });
+
+            const content = document.getElementById('quiz-content');
+            content.classList.remove('fade-in');
+            void content.offsetWidth;
+            content.classList.add('fade-in');
+        }
+
+        function handleAnswer(isCorrect, feedbackText, btn) {
+            if (answered) return;
+            
+            const allBtns = document.querySelectorAll('#options-container button');
+
+            if (isCorrect) {
+                answered = true;
+                btn.classList.add('correct');
+                const points = attempts === 0 ? 10 : 5;
+                score += points;
+                document.getElementById('score-display').textContent = score;
+                
+                showFeedback(true, `+${points} БАЛЛОВ!`, feedbackText);
+                results.push({ q: currentQ, status: 'correct', attempts: attempts + 1 });
+                
+                allBtns.forEach(b => b.disabled = true);
+                document.getElementById('next-btn-container').classList.remove('hidden');
+            } else {
+                attempts++;
+                btn.classList.add('incorrect');
+                btn.disabled = true;
+                
+                if (attempts >= 2) {
+                    answered = true;
+                    
+                    const q = questions[currentQ];
+                    allBtns.forEach(b => {
+                        const btnText = b.innerText.substring(3);
+                        const correctOpt = q.options.find(opt => opt.correct && opt.text === btnText);
+                        if (correctOpt) {
+                            b.classList.add('correct');
+                        }
+                        b.disabled = true;
+                    });
+
+                    showFeedback(false, 'ПОПЫТКИ ИСЧЕРПАНЫ.', feedbackText);
+                    results.push({ q: currentQ, status: 'wrong', attempts: 2 });
+                    document.getElementById('next-btn-container').classList.remove('hidden');
+                } else {
+                    showFeedback(false, 'НЕ СОВСЕМ.', feedbackText + ' ПОПРОБУЙ ЕЩЕ РАЗ.');
+                }
+            }
+        }
+
+        function showFeedback(isSuccess, title, text) {
+            const area = document.getElementById('feedback-area');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const textEl = document.getElementById('feedback-text');
+            
+            area.classList.remove('hidden');
+            icon.textContent = isSuccess ? '✓' : '✗';
+            icon.style.color = isSuccess ? '#F45224' : '#ff0000';
+            titleEl.textContent = title;
+            titleEl.style.color = isSuccess ? '#F45224' : '#ff0000';
+            textEl.textContent = text;
+
+            area.classList.remove('fade-in');
+            void area.offsetWidth;
+            area.classList.add('fade-in');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            
+            const maxScore = questions.length * 10;
+            const percent = score / maxScore;
+            let message = '';
+            
+            if (percent === 1) {
+                message = "ИДЕАЛЬНО! ТЫ НАСТОЯЩИЙ МАСТЕР ПРОМТ-ИНЖЕНЕРИНГА. НЕЙРОСЕТИ БУДУТ ПОНИМАТЬ ТЕБЯ С ПОЛУСЛОВА.";
+            } else if (percent >= 0.7) {
+                message = "ОТЛИЧНЫЙ РЕЗУЛЬТАТ! ТЫ ХОРОШО ПОНИМАЕШЬ ПРИНЦИПЫ СОСТАВЛЕНИЯ ПРОМТОВ. ЕЩЕ НЕМНОГО ПРАКТИКИ — И БУДЕТ БЕЗУПРЕЧНО.";
+            } else if (percent >= 0.4) {
+                message = "НЕПЛОХО, НО ЕСТЬ КУДА РАСТИ. ПОМНИ: ЧЕМ КОНКРЕТНЕЕ И ДЕТАЛЬНЕЕ ЗАПРОС (РОЛЬ, ЗАДАЧА, ФОРМАТ), ТЕМ ЛУЧШЕ РЕЗУЛЬТАТ.";
+            } else {
+                message = "ПОХОЖЕ, ТЕМА ПРОМТ-ИНЖЕНЕРИНГА ЕЩЕ ТРЕБУЕТ ВНИМАНИЯ. НЕ РАССТРАИВАЙСЯ — ВЕРНИСЬ К МАТЕРИАЛАМ КУРСА И ПРОЙДИ ТРЕНАЖЕР ЕЩЕ РАЗ.";
+            }
+            
+            document.getElementById('result-message').textContent = message;
+
+            const detailsContainer = document.getElementById('result-details');
+            detailsContainer.innerHTML = '';
+            results.forEach((r, i) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-4 rounded-xl bg-black/30 border border-[#F45224]/20';
+                let statusText = r.status === 'correct' ? 
+                    `<span class="text-[#F45224] font-bold">ВЕРНО${r.attempts > 1 ? ' (СО 2-Й ПОПЫТКИ)' : ''}</span>` : 
+                    `<span class="text-red-500 font-bold">НЕВЕРНО</span>`;
+                div.innerHTML = `
+                    <span class="font-body text-gray-400">ВОПРОС ${i + 1}</span>
+                    ${statusText}
+                `;
+                detailsContainer.appendChild(div);
+            });
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            score = 0;
+            attempts = 0;
+            answered = false;
+            results = [];
+            document.getElementById('score-display').textContent = '0';
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-intro').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
